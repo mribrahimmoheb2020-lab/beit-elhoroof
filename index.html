@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="بيت البطل" />
+  <meta name="apple-mobile-web-app-title" content="بيت عُمر" />
   <meta name="theme-color" content="#38bdf8" />
-  <title>بيت البطل — مغامرة الحروف والأرقام</title>
+  <title>بيت عُمر — مغامرة الحروف والأرقام</title>
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/png" href="./icon-192.png" />
@@ -1624,7 +1624,7 @@
 
       <div class="home-center">
         <div class="game-title-banner">
-          <h1 id="home-title">بيت البطل</h1>
+          <h1 id="home-title">بيت عُمر</h1>
           <p id="home-subtitle">افتح الأبواب واكتشف الحروف والأرقام!</p>
         </div>
 
@@ -1646,7 +1646,7 @@
 
         <button class="photo-quick-btn" id="btn-quick-photo" type="button">
           <span>📷</span>
-          <span id="quick-photo-label">ركّب صورة طفلك على البطل</span>
+          <span id="quick-photo-label">غيّر لبس أو اسم عُمر 👕</span>
         </button>
       </div>
 
@@ -1669,7 +1669,7 @@
           <button class="icon-circle-btn" id="btn-map-home" type="button" aria-label="الرئيسية">🏠</button>
           <button class="mini-avatar-pill" id="btn-map-hero" type="button">
             <span class="mini-avatar-dot" id="map-avatar-dot">😊</span>
-            <span id="map-hero-name">البطل</span>
+            <span id="map-hero-name">عُمر</span>
           </button>
         </div>
         <div class="hud-group">
@@ -1753,7 +1753,7 @@
       <div id="victory-overlay">
         <div class="victory-card">
           <div class="victory-stars">⭐⭐⭐</div>
-          <h2 id="victory-title">برافو يا بطل!</h2>
+          <h2 id="victory-title">برافو يا عُمر!</h2>
           <div class="victory-reward">
             <span id="victory-glyph">أ</span>
             <span id="victory-emoji">🐰</span>
@@ -1780,7 +1780,7 @@
       <div class="top-hud">
         <button class="icon-circle-btn" id="btn-album-back" type="button" aria-label="رجوع">➡️</button>
         <div class="room-badge" style="font-size:18px;">
-          <span>🏆</span><span>ألبوم ملصقات</span><span id="album-hero-name">البطل</span>
+          <span>🏆</span><span>ألبوم ملصقات</span><span id="album-hero-name">عُمر</span>
         </div>
         <div class="star-pill"><span>⭐</span><span id="album-stars-count">0</span></div>
       </div>
@@ -1804,17 +1804,17 @@
     <div class="modal-backdrop" id="modal-settings">
       <div class="modal-card">
         <div class="modal-header">
-          <h3>⚙️ إعدادات الأهل وبطل اللعبة</h3>
+          <h3>⚙️ إعدادات الأهل وبيت عُمر</h3>
           <button class="close-btn" id="btn-close-settings" type="button">✕</button>
         </div>
 
         <div class="setting-block">
           <label class="setting-label" for="input-child-name">اسم الطفل (بيظهر في البيت والاحتفال):</label>
-          <input type="text" id="input-child-name" class="text-input" placeholder="مثال: آدم أو لينا" maxlength="16" />
+          <input type="text" id="input-child-name" class="text-input" placeholder="عُمر" maxlength="16" />
         </div>
 
         <div class="setting-block">
-          <span class="setting-label">📷 صورة البطل (تُحفظ على موبايلك فقط بدون رفع لأي مكان):</span>
+          <span class="setting-label">📷 صورة عُمر (تُحفظ على موبايلك فقط بدون رفع لأي مكان):</span>
           <div class="photo-preview-row">
             <div class="crop-circle" id="crop-circle">
               <span id="crop-placeholder">😊</span>
@@ -1850,9 +1850,9 @@
         </div>
 
         <div class="setting-block">
-          <span class="setting-label">👕 لبس البطل:</span>
+          <span class="setting-label">👕 لبس عُمر:</span>
           <div class="costume-grid" id="costume-grid">
-            <button class="costume-opt" data-costume="casual" type="button" style="grid-column: span 2;">✨ بلوفر البطل الأصلي</button>
+            <button class="costume-opt" data-costume="casual" type="button" style="grid-column: span 2;">✨ بلوفر عُمر الأصلي</button>
             <button class="costume-opt" data-costume="explorer" type="button">🧭 مستكشف</button>
             <button class="costume-opt" data-costume="astronaut" type="button">🚀 رائد فضاء</button>
             <button class="costume-opt" data-costume="hero" type="button">🦸 بطل خارق</button>
@@ -2016,9 +2016,9 @@
       ];
 
       /* ================= PERSISTENT STATE ================= */
-      const STORAGE_KEY = "beit_elhoroof_v2";
+      const STORAGE_KEY = "beit_elhoroof_v3";
       const defaultState = {
-        name: "البطل",
+        name: "عُمر",
         photo: null, // resized dataURL stored ONLY locally on device
         avatarEmoji: "default", // "default" or emoji preset
         photoOffsetX: 0,
@@ -2048,8 +2048,13 @@
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
-          if (!raw) return { ...defaultState };
-          return { ...defaultState, ...JSON.parse(raw) };
+          if (raw) return { ...defaultState, ...JSON.parse(raw) };
+          const old = localStorage.getItem("beit_elhoroof_v2") || localStorage.getItem("beit_elhoroof_v1");
+          if (old) {
+            const parsed = JSON.parse(old);
+            return { ...defaultState, ...parsed, name: "عُمر", costume: parsed.costume || "casual" };
+          }
+          return { ...defaultState };
         } catch {
           return { ...defaultState };
         }
@@ -2259,8 +2264,48 @@
         try { window.speechSynthesis.onvoiceschanged = refreshVoices; } catch {}
       }
 
+      // Reusable Audio element keeps iOS Safari audio unlocked across clips
+      const voiceAudio = new Audio();
+      voiceAudio.preload = "auto";
+      let voiceAudioUnlocked = false;
+      function unlockVoiceAudio() {
+        if (voiceAudioUnlocked) return;
+        try {
+          // Tiny silent play/pause trick to bless the reusable element on iOS
+          voiceAudio.muted = true;
+          voiceAudio.play().then(() => {
+            voiceAudio.pause();
+            voiceAudio.muted = false;
+            voiceAudioUnlocked = true;
+          }).catch(() => { voiceAudio.muted = false; });
+        } catch {
+          voiceAudio.muted = false;
+        }
+      }
+      document.addEventListener("pointerdown", unlockVoiceAudio, { passive: true, once: true });
+      document.addEventListener("touchstart", unlockVoiceAudio, { passive: true, once: true });
+
+      const FEMALE_VOICE_HINTS = ["salma", "laila", "layla", "mariam", "maryam", "hoda", "zariyah", "fatima", "noura", "amira", "amina", "lina", "sana", "hala", "noor", "aisha", "aria", "jenny", "samantha", "karen", "moira", "tessa", "ava", "allison", "victoria", "zira", "female"];
+      const MALE_VOICE_HINTS = ["maged", "tarik", "tariq", "hamed", "shakir", "omar", "daniel", "david", "alex", "fred", "tom", "mark", "male"];
+
+      function pickFemaleVoice(lang) {
+        const wanted = lang === "en" ? "en" : "ar";
+        const pool = cachedVoices.filter(v => v.lang.toLowerCase().startsWith(wanted));
+        if (!pool.length) return null;
+        const femaleMatch = pool.find(v => {
+          const n = (v.name || "").toLowerCase();
+          return FEMALE_VOICE_HINTS.some(h => n.includes(h));
+        });
+        if (femaleMatch) return femaleMatch;
+        const nonMale = pool.find(v => {
+          const n = (v.name || "").toLowerCase();
+          return !MALE_VOICE_HINTS.some(h => n.includes(h));
+        });
+        return nonMale || pool[0];
+      }
+
       let speakTimer = null;
-      function speak(text, lang = "ar") {
+      function speakFallbackTTS(text, lang = "ar") {
         if (!state.voice || !("speechSynthesis" in window) || !text) return false;
         try {
           refreshVoices();
@@ -2269,27 +2314,52 @@
             try { window.speechSynthesis.resume(); } catch {}
           }
           window.speechSynthesis.cancel();
-          // Short delay avoids the classic Safari/Chrome bug where cancel() swallows the next speak()
           speakTimer = setTimeout(() => {
             try {
               const u = new SpeechSynthesisUtterance(text);
-              const wanted = lang === "en" ? "en" : "ar";
               u.lang = lang === "en" ? "en-US" : "ar-EG";
-              const preferred =
-                cachedVoices.find(v => v.lang.toLowerCase() === (lang === "en" ? "en-us" : "ar-eg")) ||
-                cachedVoices.find(v => v.lang.toLowerCase() === "ar-sa") ||
-                cachedVoices.find(v => v.lang.toLowerCase().startsWith(wanted));
+              const preferred = pickFemaleVoice(lang);
               if (preferred) u.voice = preferred;
               u.rate = 0.88;
-              u.pitch = 1.1;
+              u.pitch = 1.18;
               u.volume = 1;
               window.speechSynthesis.speak(u);
             } catch {}
-          }, 55);
+          }, 50);
           return true;
         } catch {
           return false;
         }
+      }
+
+      function playVoiceClip(clipKey, fallbackText = "", lang = "ar") {
+        if (!state.voice) return;
+        const useCustomName = (state.name || "عُمر").trim() !== "عُمر" && clipKey.includes("_p_");
+        if (useCustomName || !clipKey) {
+          speakFallbackTTS(fallbackText, lang);
+          return;
+        }
+        try {
+          if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+          clearTimeout(speakTimer);
+          voiceAudio.pause();
+          voiceAudio.src = `./audio/${clipKey}.mp3`;
+          voiceAudio.currentTime = 0;
+          voiceAudio.volume = 1;
+          voiceAudio.muted = false;
+          const p = voiceAudio.play();
+          if (p && typeof p.catch === "function") {
+            p.catch(() => {
+              if (fallbackText) speakFallbackTTS(fallbackText, lang);
+            });
+          }
+        } catch {
+          if (fallbackText) speakFallbackTTS(fallbackText, lang);
+        }
+      }
+
+      function speak(text, lang = "ar") {
+        speakFallbackTTS(text, lang);
       }
 
       /* ================= CONFETTI PHYSICS ================= */
@@ -2555,18 +2625,18 @@
         document.getElementById("room-hero").innerHTML = buildHeroHTML(false);
         const dot = document.getElementById("map-avatar-dot");
         if (state.photo) {
-          dot.innerHTML = `<img src="${state.photo}" alt="البطل" />`;
+          dot.innerHTML = `<img src="${state.photo}" alt="عُمر" />`;
         } else if (!state.avatarEmoji || state.avatarEmoji === "default") {
-          dot.innerHTML = `<img src="${EMBEDDED_HERO_AVATAR}" alt="البطل" />`;
+          dot.innerHTML = `<img src="${EMBEDDED_HERO_AVATAR}" alt="عُمر" />`;
         } else {
           dot.textContent = state.avatarEmoji;
         }
-        const safeName = state.name.trim() || "البطل";
+        const safeName = state.name.trim() || "عُمر";
         document.getElementById("map-hero-name").textContent = safeName;
         document.getElementById("album-hero-name").textContent = safeName;
         document.getElementById("home-title").textContent =
-          safeName === "البطل" ? "بيت البطل" : `بيت ${safeName}`;
-        document.getElementById("quick-photo-label").textContent = "غيّر لبس أو اسم البطل 👕";
+          `بيت ${safeName}`;
+        document.getElementById("quick-photo-label").textContent = "غيّر لبس أو اسم عُمر 👕";
       }
 
       function updateCounters() {
@@ -2717,10 +2787,12 @@
       function speakCurrentItem() {
         const it = roomState.item;
         if (!it) return;
+        const pfx = roomState.lang === "en" ? "en" : "ar";
         if (roomState.wing === "letters") {
-          speak(it.speak, roomState.lang);
+          playVoiceClip(`${pfx}_l_${roomState.index}`, it.speak, roomState.lang);
         } else {
-          speak(roomState.lang === "en" ? `${it.name}! Let's count ${it.word}` : `${it.name}! تعال نعد ${it.word}`, roomState.lang);
+          const fb = roomState.lang === "en" ? `${it.name}! Let's count ${it.word}` : `${it.name}! تعال نعد ${it.word}`;
+          playVoiceClip(`${pfx}_n_${roomState.index}`, fb, roomState.lang);
         }
       }
 
@@ -2776,13 +2848,13 @@
         roomHeroEl.style.left = "18%";
         roomHeroEl.style.bottom = "12%";
 
-        const safeName = state.name.trim() || "بطل";
+        const safeName = state.name.trim() || "عُمر";
         roomPrompt.textContent = lang === "en" ? "Tap the gift box! 🎁" : "اضغط على الهدية لتعرف المفاجأة! 🎁";
         document.getElementById("gift-hint").textContent = lang === "en" ? "Tap me! 👆" : "اضغط هنا! 👆";
 
         showScreen("screen-room");
         setTimeout(() => {
-          speak(lang === "en" ? `Open the surprise, ${safeName}!` : `افتح الهدية يا ${safeName}!`, lang);
+          playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_open_gift`, lang === "en" ? `Open the surprise, ${safeName}!` : `افتح الهدية يا ${safeName}!`, lang);
         }, 350);
       }
 
@@ -2876,14 +2948,14 @@
                 if (roomState.progress >= roomState.goal) {
                   finishRoom();
                 } else {
-                  speak(lang === "en" ? "Great!" : "برافو!", lang);
+                  playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_great`, lang === "en" ? "Great!" : `برافو يا ${state.name || "عُمر"}!`, lang);
                 }
               } else {
                 sfxSoftRetry();
                 btn.classList.remove("gentle-shake");
                 void btn.offsetWidth;
                 btn.classList.add("gentle-shake");
-                speak(lang === "en" ? `Try finding ${it.g}` : `جرّب تاني! فين ${it.name}؟`, lang);
+                playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_retry`, lang === "en" ? `Try again, ${state.name || "Omar"}!` : `جرّب تاني يا ${state.name || "عُمر"}!`, lang);
               }
             });
             itemsLayer.appendChild(btn);
@@ -2918,7 +2990,7 @@
               const countWord = lang === "en" ? String(roomState.progress) : AR_COUNT_WORDS[roomState.progress];
               const displayDigit = lang === "en" ? roomState.progress : AR_NUMBERS[roomState.progress - 1].g;
               spawnFloatText(rect.left - sRect.left + rect.width / 2, rect.top - sRect.top, displayDigit);
-              speak(countWord, lang);
+              playVoiceClip(`${lang === "en" ? "en" : "ar"}_c_${roomState.progress}`, countWord, lang);
               if (roomState.progress >= roomState.goal) {
                 finishRoom();
               }
@@ -2957,7 +3029,7 @@
         }
         const sp = document.getElementById("room-hero-sprite");
         if (sp) sp.classList.add("cheering");
-        const safeName = state.name.trim() || "بطل";
+        const safeName = state.name.trim() || "عُمر";
 
         setTimeout(() => {
           sfxFanfare();
@@ -2967,7 +3039,7 @@
           document.getElementById("victory-glyph").textContent = roomState.item.g;
           document.getElementById("victory-emoji").textContent = roomState.item.emoji;
           victoryOverlay.classList.add("open");
-          speak(roomState.lang === "en" ? `Awesome job ${safeName}!` : `برافو يا ${safeName}! ممتاز!`, roomState.lang);
+          playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `برافو يا ${safeName}! ممتاز!`, roomState.lang);
         }, 480);
       }
 
@@ -2983,7 +3055,7 @@
             .map((it, idx) => {
               const earned = !!state.completed[roomKey(lang, wing, idx)];
               return `
-                <div class="sticker-slot ${earned ? "earned" : ""}" data-speak="${wing === "letters" ? it.speak : it.name}" data-lang="${lang}">
+                <div class="sticker-slot ${earned ? "earned" : ""}" data-clip="${lang}_${wing === "letters" ? "l" : "n"}_${idx}" data-speak="${wing === "letters" ? it.speak : it.name}" data-lang="${lang}">
                   <div class="st-glyph">${it.g}</div>
                   <div class="st-emoji">${earned ? it.emoji : "🔒"}</div>
                 </div>
@@ -3003,7 +3075,7 @@
             sfxPop(Math.floor(Math.random() * 6));
             const r = slot.getBoundingClientRect();
             burstConfetti(r.left + r.width / 2, r.top + r.height / 2, 14);
-            speak(slot.dataset.speak, slot.dataset.lang);
+            playVoiceClip(slot.dataset.clip, slot.dataset.speak, slot.dataset.lang);
           });
         });
       }
@@ -3080,7 +3152,7 @@
         } else {
           cropImg.style.display = "none";
           cropPlaceholder.style.display = "block";
-          if (!state.avatarEmoji || state.avatarEmoji === "default") { cropPlaceholder.innerHTML = `<img src="${EMBEDDED_HERO_AVATAR}" style="width:100%;height:100%;object-fit:cover;position:static;" alt="البطل"/>`; } else { cropPlaceholder.textContent = state.avatarEmoji; }
+          if (!state.avatarEmoji || state.avatarEmoji === "default") { cropPlaceholder.innerHTML = `<img src="${EMBEDDED_HERO_AVATAR}" style="width:100%;height:100%;object-fit:cover;position:static;" alt="عُمر"/>`; } else { cropPlaceholder.textContent = state.avatarEmoji; }
           document.getElementById("btn-remove-photo").style.display = "none";
           document.getElementById("zoom-wrap").style.display = "none";
           document.getElementById("crop-tip").style.display = "none";
@@ -3283,19 +3355,16 @@
       });
       document.getElementById("btn-test-voice").addEventListener("click", () => {
         unlockAudio();
-        const nm = document.getElementById("input-child-name").value.trim() || "بطل";
-        sfxGiftOpen();
-        const hasSpeech = "speechSynthesis" in window;
-        refreshVoices();
-        const arVoice = hasSpeech && cachedVoices.find(v => v.lang.toLowerCase().startsWith("ar"));
-        if (hasSpeech && state.voice) {
-          speak(`أهلاً يا ${nm}! يلا نلعب!`, "ar");
+        const nm = document.getElementById("input-child-name").value.trim() || "عُمر";
+        sfxClick();
+        if (state.voice) {
+          setTimeout(() => playVoiceClip("ar_p_welcome", `أهلاً يا ${nm}! يلا نلعب!`, "ar"), 180);
         }
         if (audioDiag) {
           audioDiag.style.display = "block";
           audioDiag.innerHTML =
-            `• المؤثرات الصوتية: ${audioCtx && audioCtx.state === "running" ? "✅ شغّالة (Web Audio)" : "🔔 تعمل بوضع الطوارئ (WAV)"}<br/>` +
-            `• نطق الكلام العربي: ${arVoice ? `✅ متاح (${arVoice.name})` : hasSpeech ? "⚠️ لا يوجد صوت عربي مثبّت في هذا المتصفح (افتحها في Safari على الآيفون لتفعيل الصوت العربي)" : "⚠️ غير مدعوم داخل هذا العارض"}<br/>` +
+            `• صوت النطق: ✅ صوت بنت مصري طبيعي مدمج (سلمى) + صوت إنجليزي (Aria)<br/>` +
+            `• المؤثرات الصوتية: ${audioCtx && audioCtx.state === "running" ? "✅ شغّالة" : "🔔 تعمل بوضع WAV"}<br/>` +
             `• ملحوظة للآيفون: تأكد أن زرار الصامت الجانبي غير مفعّل (Mute OFF).`;
         }
       });
@@ -3311,7 +3380,7 @@
       });
 
       document.getElementById("btn-save-settings").addEventListener("click", async () => {
-        state.name = document.getElementById("input-child-name").value.trim() || "البطل";
+        state.name = document.getElementById("input-child-name").value.trim() || "عُمر";
         if (rawPhotoDataUrl) {
           const cropped = await renderCroppedAvatar();
           state.photo = cropped || rawPhotoDataUrl;
@@ -3324,7 +3393,7 @@
         renderMap();
         sfxFanfare();
         modalSettings.classList.remove("open");
-        showToast(savedOk ? "تم حفظ البطل بنجاح! ⭐" : "تم التركيب (مساحة التخزين ممتلئة، الصورة هتشتغل في الجلسة دي)");
+        showToast(savedOk ? "تم حفظ إعدادات عُمر بنجاح! ⭐" : "تم التركيب (مساحة التخزين ممتلئة، الصورة هتشتغل في الجلسة دي)");
       });
 
       function toggleSoundQuick() {
@@ -3343,8 +3412,8 @@
         sfxDoor();
         renderMap();
         showScreen("screen-map");
-        const nm = state.name.trim() || "بطل";
-        speak(state.activeLang === "en" ? `Choose a door, ${nm}!` : `اختار باب يا ${nm}!`, state.activeLang);
+        const nm = state.name.trim() || "عُمر";
+        playVoiceClip(`${state.activeLang === "en" ? "en" : "ar"}_p_pick_door`, state.activeLang === "en" ? `Choose a door, ${nm}!` : `اختار باب يا ${nm}!`, state.activeLang);
       });
       document.getElementById("btn-map-home").addEventListener("click", () => { sfxClick(); showScreen("screen-home"); });
       document.getElementById("btn-map-hero").addEventListener("click", openParentGate);
