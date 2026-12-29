@@ -3209,7 +3209,7 @@
 
         // في العدّ: استنى آخر رقم يظهر ويتسمع قبل التشجيع
         const room = roomState.item;
-        setTimeout(() => {
+        const celebrate = () => {
           if (roomState.step !== 3 || roomState.item !== room || !roomStage.getClientRects().length) return;
           sfxFanfare();
           burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 85);
@@ -3219,7 +3219,17 @@
           document.getElementById("victory-emoji").textContent = roomState.item.emoji;
           victoryOverlay.classList.add("open");
           playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `شاطر يا ${safeName}! ممتاز!`, roomState.lang);
-        }, roomState.wing === "numbers" ? 2200 : 480);
+        };
+        if (roomState.wing !== "numbers") { setTimeout(celebrate, 480); return; }
+        // استنى صوت آخر رقم يخلص، وبعده ثانية ونص هدوء
+        const started = Date.now();
+        const wait = setInterval(() => {
+          const spoken = state.voice ? voiceAudio.ended : true;
+          if ((spoken && Date.now() - started > 1200) || Date.now() - started > 6000) {
+            clearInterval(wait);
+            setTimeout(celebrate, 1500);
+          }
+        }, 100);
       }
 
       /* ================= STICKER ALBUM ================= */
