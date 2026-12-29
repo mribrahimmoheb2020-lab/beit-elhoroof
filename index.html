@@ -1753,7 +1753,7 @@
       <div id="victory-overlay">
         <div class="victory-card">
           <div class="victory-stars">⭐⭐⭐</div>
-          <h2 id="victory-title">برافو يا عُمر!</h2>
+          <h2 id="victory-title">شاطر يا عُمر!</h2>
           <div class="victory-reward">
             <span id="victory-glyph">أ</span>
             <span id="victory-emoji">🐰</span>
@@ -1893,7 +1893,13 @@
           كده تفتح مع طفلك بضغطة واحدة زي أي تطبيق!
         </div>
 
-        <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
+        <div style="margin:12px 0;">
+            <p style="margin:0 0 6px;font-weight:700;">🎙️ "شاطر يا عُمر" بصوتك:</p>
+            <button type="button" class="kid-btn btn-green" id="btn-rec-praise" style="font-size:15px;padding:8px 16px;">🎙️ سجّل</button>
+            <button type="button" class="kid-btn btn-green" id="btn-play-praise" style="font-size:15px;padding:8px 16px;">▶️ اسمع</button>
+            <p id="rec-praise-msg" style="margin:6px 0 0;"></p>
+          </div>
+          <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <button id="btn-reset-progress" type="button" style="border:0;background:#f1f5f9;color:#dc2626;border-radius:14px;padding:10px 14px;font-family:var(--font);font-weight:800;font-size:13px;cursor:pointer;">
             مسح النجوم
           </button>
@@ -2332,10 +2338,42 @@
         }
       }
 
+      /* ===== "شاطر يا عُمر" بصوت الأهل (يُحفظ على الموبايل فقط) ===== */
+      const PRAISE_KEY = "beit_omar_praise_voice";
+      const getPraise = () => { try { return localStorage.getItem(PRAISE_KEY); } catch { return null; } };
+      let praiseRec = null;
+      async function togglePraiseRecording() {
+        const btn = document.getElementById("btn-rec-praise"), msg = document.getElementById("rec-praise-msg");
+        if (praiseRec) { if (praiseRec.state === "recording") praiseRec.stop(); return; }
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          const chunks = [];
+          const r = praiseRec = new MediaRecorder(stream);
+          r.ondataavailable = e => chunks.push(e.data);
+          r.onstop = () => {
+            stream.getTracks().forEach(t => t.stop());
+            praiseRec = null; btn.textContent = "🎙️ سجّل من جديد";
+            const fr = new FileReader();
+            fr.onload = () => {
+              try { localStorage.setItem(PRAISE_KEY, fr.result); msg.textContent = "اتحفظ ✅"; }
+              catch { msg.textContent = "مفيش مساحة كفاية للحفظ"; }
+            };
+            fr.readAsDataURL(new Blob(chunks, { type: r.mimeType }));
+          };
+          r.start(); btn.textContent = "⏹️ وقّف التسجيل"; msg.textContent = "قول: شاطر يا عُمر!";
+          setTimeout(() => { if (r.state === "recording") r.stop(); }, 5000);
+        } catch { praiseRec = null; msg.textContent = "اسمح للمتصفح يستخدم الميكروفون وجرّب تاني"; }
+      }
+      document.getElementById("btn-rec-praise").addEventListener("click", togglePraiseRecording);
+      document.getElementById("btn-play-praise").addEventListener("click", () => playVoiceClip("ar_p_bravo", "شاطر يا عُمر!", "ar"));
+
       function playVoiceClip(clipKey, fallbackText = "", lang = "ar") {
         if (!state.voice) return;
         const useCustomName = (state.name || "عُمر").trim() !== "عُمر" && clipKey.includes("_p_");
-        if (useCustomName || !clipKey) {
+        const isPraise = clipKey === "ar_p_bravo" || clipKey === "ar_p_great";
+        const myPraise = isPraise ? getPraise() : null;
+        // الملفات القديمة بتقول الكلمة القديمة، فبنستخدم تسجيل الأهل أو صوت الموبايل
+        if (!myPraise && (isPraise || useCustomName || !clipKey)) {
           speakFallbackTTS(fallbackText, lang);
           return;
         }
@@ -2343,7 +2381,7 @@
           if ("speechSynthesis" in window) window.speechSynthesis.cancel();
           clearTimeout(speakTimer);
           voiceAudio.pause();
-          voiceAudio.src = `./audio/${clipKey}.mp3`;
+          voiceAudio.src = myPraise || `./audio/${clipKey}.mp3`;
           voiceAudio.currentTime = 0;
           voiceAudio.volume = 1;
           voiceAudio.muted = false;
@@ -2441,6 +2479,138 @@
         captain: { top1: "#1e293b", top2: "#0f172a", top3: "#020617", rib: "#facc15", pants1: "#334155", pants2: "#0f172a", cuff: "#facc15", shoe: "#111827", shoeDark: "#000000", straps: false, turtleneck: false, cape: false, hat: "captain" }
       };
 
+
+      /* ================= REAL 3D OMAR (small WebGL renderer, works offline) ================= */
+      const hero3D = (() => {
+        const gc = document.createElement("canvas"); gc.width = 256; gc.height = 380;
+        const gl = gc.getContext("webgl", { alpha: true, antialias: true });
+        if (!gl) return null;
+        let prog, U, A, sphere, quad, tex, texKey = "", img = null;
+        const mesh = (v, i) => {
+          const vb = gl.createBuffer(), ib = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vb); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(v), gl.STATIC_DRAW);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ib); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(i), gl.STATIC_DRAW);
+          return { vb, ib, n: i.length };
+        };
+        function init() {
+          const sh = (t, src) => { const o = gl.createShader(t); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+          prog = gl.createProgram();
+          gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec3 p;uniform mat4 M;uniform vec3 S;varying vec3 n;varying vec2 uv;void main(){n=mat3(M)*(p/(S*S));uv=vec2(p.x+.5,.5-p.y);vec4 w=M*vec4(p,1.);gl_Position=vec4(w.x/64.,(w.y-95.)/95.,-w.z/200.,1.);}"));
+          gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float;uniform vec3 C;uniform float T;uniform sampler2D s;varying vec3 n;varying vec2 uv;void main(){if(T>.5){vec4 c=texture2D(s,uv);if(c.a<.4)discard;gl_FragColor=c;return;}vec3 N=normalize(n),L=normalize(vec3(-.5,.6,.65));float d=max(dot(N,L),0.);float h=pow(max(dot(N,normalize(L+vec3(0,0,1))),0.),28.);gl_FragColor=vec4(C*(.52+.58*d)+h*.22,1.);}"));
+          gl.linkProgram(prog); gl.useProgram(prog);
+          U = {}; ["M", "S", "C", "T"].forEach(k => U[k] = gl.getUniformLocation(prog, k));
+          A = gl.getAttribLocation(prog, "p"); gl.enableVertexAttribArray(A);
+          const v = [], i = [], R = 16, C = 24;
+          for (let r = 0; r <= R; r++) for (let c = 0; c <= C; c++) {
+            const a = Math.PI * r / R, b = 2 * Math.PI * c / C;
+            v.push(Math.sin(a) * Math.sin(b), Math.cos(a), Math.sin(a) * Math.cos(b));
+          }
+          for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+            const k = r * (C + 1) + c; i.push(k, k + C + 1, k + 1, k + 1, k + C + 1, k + C + 2);
+          }
+          sphere = mesh(v, i);
+          quad = mesh([-.5, -.5, 0, .5, -.5, 0, .5, .5, 0, -.5, .5, 0], [0, 1, 2, 0, 2, 3]);
+          tex = gl.createTexture(); texKey = "";
+          gl.enable(gl.DEPTH_TEST);
+        }
+        init();
+        gc.addEventListener("webglcontextlost", e => e.preventDefault());
+        gc.addEventListener("webglcontextrestored", init);
+
+        function loadHead() {
+          const emoji = !state.photo && state.avatarEmoji && state.avatarEmoji !== "default";
+          const key = state.photo || (emoji ? state.avatarEmoji : "default");
+          if (key === texKey) return;
+          texKey = key; img = null;
+          const cv = document.createElement("canvas"); cv.width = cv.height = 256;
+          const x = cv.getContext("2d");
+          const upload = () => {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, cv);
+            [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.LINEAR));
+            [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(p => gl.texParameteri(gl.TEXTURE_2D, p, gl.CLAMP_TO_EDGE));
+            img = cv;
+          };
+          if (emoji) {
+            x.fillStyle = "#fef3c7"; x.beginPath(); x.arc(128, 128, 112, 0, 7); x.fill();
+            x.font = "150px sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(state.avatarEmoji, 128, 140);
+            upload(); return;
+          }
+          const im = new Image();
+          im.onload = () => {
+            if (texKey !== key) return;
+            if (state.photo) { x.beginPath(); x.arc(128, 128, 112, 0, 7); x.clip(); x.drawImage(im, 0, 0, 256, 256); }
+            else { const k = Math.min(256 / im.width, 256 / im.height); x.drawImage(im, (256 - im.width * k) / 2, (256 - im.height * k) / 2, im.width * k, im.height * k); }
+            upload();
+          };
+          im.src = state.photo || EMBEDDED_HERO_HEAD;
+        }
+
+        const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255);
+        /* Draws a shape: centre (x,y,z), size (sx,sy,sz), optional swing around a pivot, then turn of the whole body */
+        function draw(m, color, x, y, z, sx, sy, sz, turn, rz = 0, rx = 0, px = x, py = y) {
+          const cz = Math.cos(rz), szn = Math.sin(rz), cx = Math.cos(rx), sxn = Math.sin(rx), cy = Math.cos(turn), syn = Math.sin(turn);
+          const rot = (a, b, c) => {
+            const a1 = a * cz - b * szn, b1 = a * szn + b * cz;
+            const b2 = b1 * cx - c * sxn, c2 = b1 * sxn + c * cx;
+            return [a1, b2, c2];
+          };
+          const spin = v => [v[0] * cy + v[2] * syn, v[1], -v[0] * syn + v[2] * cy];
+          const o = rot(x - px, y - py, z);
+          const t = spin([o[0] + px - 64, o[1] + py, o[2]]);
+          const ex = spin(rot(sx, 0, 0)), ey = spin(rot(0, sy, 0)), ez = spin(rot(0, 0, sz));
+          gl.uniformMatrix4fv(U.M, false, [...ex, 0, ...ey, 0, ...ez, 0, ...t, 1]);
+          gl.uniform3f(U.S, sx, sy, sz);
+          gl.uniform1f(U.T, color ? 0 : 1);
+          if (color) gl.uniform3fv(U.C, rgb(color));
+          gl.bindBuffer(gl.ARRAY_BUFFER, m.vb); gl.vertexAttribPointer(A, 3, gl.FLOAT, false, 0, 0);
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, m.ib); gl.drawElements(gl.TRIANGLES, m.n, gl.UNSIGNED_SHORT, 0);
+        }
+
+        function render(out, t, walking, cheering) {
+          const c = COSTUMES[state.costume] || COSTUMES.casual;
+          const turn = walking ? .55 : Math.sin(t * 1.1) * .28;
+          const step = walking ? Math.sin(t * 13) * .65 : 0;
+          const bob = walking ? Math.abs(Math.sin(t * 13)) * 3 : Math.sin(t * 2.4) * 1.3;
+          gl.viewport(0, 0, gc.width, gc.height); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+          const S = (col, x, y, z, sx, sy, sz, rz, rx, px, py) => draw(sphere, col, x, y, z, sx, sy, sz, turn, rz, rx, px, py);
+          [-1, 1].forEach(d => {
+            const x = 64 + d * 11, sw = step * d;
+            S(c.pants1, x, 40, 0, 9, 22, 9, 0, sw, x, 58);
+            S(c.shoe, x, 19, 5, 11, 8, 15, 0, sw, x, 58);
+            const ax = 64 + d * 29, az = cheering ? d * (2.45 + Math.sin(t * 12) * .25) : d * .32;
+            S(c.top2, ax, 80 + bob, 0, 7.5, 20, 7.5, az, -sw, 64 + d * 23, 95 + bob);
+            S("#eab58c", ax, 59 + bob, 0, 7, 7, 7, az, -sw, 64 + d * 23, 95 + bob);
+          });
+          S(c.top2, 64, 80 + bob, 0, 24, 29, 17);
+          S(c.rib, 64, 60 + bob, 0, 21, 6, 15.5);
+          S(c.rib, 64, 105 + bob, 0, 12, 5, 11);
+          if (c.straps) { S("#facc15", 64, 83 + bob, -17, 19, 20, 10); [-1, 1].forEach(d => S("#0d9488", 64 + d * 14, 88 + bob, 13, 3, 19, 3)); }
+          if (c.cape) S("#e11d48", 64, 70 + bob, -19, 29, 40, 4);
+          if (state.costume === "hero") S("#facc15", 64, 86 + bob, 17, 8, 8, 3);
+          if (state.costume === "astronaut") S("#38bdf8", 64, 85 + bob, 17, 11, 7, 3);
+          if (state.costume === "captain") S("#facc15", 64, 87 + bob, 17, 5, 5, 2);
+          loadHead();
+          if (img) {
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            draw(quad, null, 64, 142 + bob, 20, 80, 82, 1, turn * .45);
+          }
+          if (["explorer","astronaut","hero","captain"].includes(c.hat)) S(c.hat === "captain" ? "#f8fafc" : c.hat === "astronaut" ? "#e2e8f0" : "#facc15", 64, 177 + bob, 6, c.hat === "explorer" ? 32 : 24, 9, 18);
+          const x = out.getContext("2d");
+          x.clearRect(0, 0, out.width, out.height); x.drawImage(gc, 0, 0, out.width, out.height);
+        }
+        function loop(ms) {
+          if (!document.hidden) document.querySelectorAll("canvas.hero-3d").forEach(cv => {
+            if (!cv.getClientRects().length) return;
+            const sp = cv.closest(".hero-sprite");
+            render(cv, ms / 1000, sp.classList.contains("walking"), sp.classList.contains("cheering"));
+          });
+          requestAnimationFrame(loop);
+        }
+        requestAnimationFrame(loop);
+        return true;
+      })();
+
       function buildHeroHTML(isBig = false) {
         const c = COSTUMES[state.costume] || COSTUMES.casual;
         const pfx = isBig ? "hb" : "hr";
@@ -2522,6 +2692,12 @@
         const capeSVG = c.cape
           ? `<path d="M42 89 L18 158 Q64 170 110 158 L86 89 Z" fill="url(#${pfx}Cape)" stroke="#7f1d1d" stroke-width="1.8"/>`
           : "";
+
+        if (hero3D) return `
+          <div class="hero-sprite ${isBig ? "big" : ""}" id="${isBig ? "home-hero-sprite" : "room-hero-sprite"}">
+            <div class="hero-ground-shadow"></div>
+            <div class="hero-flip"><canvas class="hero-3d" width="256" height="380" style="width:100%;height:100%;display:block"></canvas></div>
+          </div>`;
 
         return `
           <div class="hero-sprite ${isBig ? "big" : ""}" id="${isBig ? "home-hero-sprite" : "room-hero-sprite"}">
@@ -2948,7 +3124,7 @@
                 if (roomState.progress >= roomState.goal) {
                   finishRoom();
                 } else {
-                  playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_great`, lang === "en" ? "Great!" : `برافو يا ${state.name || "عُمر"}!`, lang);
+                  playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_great`, lang === "en" ? "Great!" : `شاطر يا ${state.name || "عُمر"}!`, lang);
                 }
               } else {
                 sfxSoftRetry();
@@ -3035,11 +3211,11 @@
           sfxFanfare();
           burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 85);
           document.getElementById("victory-title").textContent =
-            roomState.lang === "en" ? `Bravo ${safeName}!` : `برافو يا ${safeName}!`;
+            roomState.lang === "en" ? `Bravo ${safeName}!` : `شاطر يا ${safeName}!`;
           document.getElementById("victory-glyph").textContent = roomState.item.g;
           document.getElementById("victory-emoji").textContent = roomState.item.emoji;
           victoryOverlay.classList.add("open");
-          playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `برافو يا ${safeName}! ممتاز!`, roomState.lang);
+          playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `شاطر يا ${safeName}! ممتاز!`, roomState.lang);
         }, 480);
       }
 
