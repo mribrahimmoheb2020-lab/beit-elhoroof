@@ -3207,7 +3207,10 @@
         if (sp) sp.classList.add("cheering");
         const safeName = state.name.trim() || "عُمر";
 
+        // في العدّ: استنى آخر رقم يظهر ويتسمع قبل التشجيع
+        const room = roomState.item;
         setTimeout(() => {
+          if (roomState.step !== 3 || roomState.item !== room || !roomStage.getClientRects().length) return;
           sfxFanfare();
           burstConfetti(window.innerWidth * 0.5, window.innerHeight * 0.35, 85);
           document.getElementById("victory-title").textContent =
@@ -3216,7 +3219,7 @@
           document.getElementById("victory-emoji").textContent = roomState.item.emoji;
           victoryOverlay.classList.add("open");
           playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `شاطر يا ${safeName}! ممتاز!`, roomState.lang);
-        }, 480);
+        }, roomState.wing === "numbers" ? 2200 : 480);
       }
 
       /* ================= STICKER ALBUM ================= */
