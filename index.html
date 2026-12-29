@@ -1898,7 +1898,7 @@
             <button type="button" class="kid-btn btn-green" id="btn-rec-praise" style="font-size:15px;padding:8px 16px;">🎙️ سجّل</button>
             <button type="button" class="kid-btn btn-green" id="btn-play-praise" style="font-size:15px;padding:8px 16px;">▶️ اسمع</button>
             <p id="rec-praise-msg" style="margin:6px 0 0;"></p>
-            <p style="margin:6px 0 0;color:#64748b;">نسخة 3</p>
+            <p style="margin:6px 0 0;color:#64748b;">نسخة 4</p>
           </div>
           <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <button id="btn-reset-progress" type="button" style="border:0;background:#f1f5f9;color:#dc2626;border-radius:14px;padding:10px 14px;font-family:var(--font);font-weight:800;font-size:13px;cursor:pointer;">
@@ -2291,6 +2291,14 @@
       }
       document.addEventListener("pointerdown", unlockVoiceAudio, { passive: true, once: true });
       document.addEventListener("touchstart", unlockVoiceAudio, { passive: true, once: true });
+
+      // الآيفون مابيشغّلش الصوت الآلي المتأخر إلا لو اتفتح الأول مع لمسة
+      document.addEventListener("click", () => {
+        if (!("speechSynthesis" in window)) return;
+        const u = new SpeechSynthesisUtterance(" ");
+        u.volume = 0;
+        window.speechSynthesis.speak(u);
+      }, { capture: true, once: true });
 
       const FEMALE_VOICE_HINTS = ["salma", "laila", "layla", "mariam", "maryam", "hoda", "zariyah", "fatima", "noura", "amira", "amina", "lina", "sana", "hala", "noor", "aisha", "aria", "jenny", "samantha", "karen", "moira", "tessa", "ava", "allison", "victoria", "zira", "female"];
       const MALE_VOICE_HINTS = ["maged", "tarik", "tariq", "hamed", "shakir", "omar", "daniel", "david", "alex", "fred", "tom", "mark", "male"];
