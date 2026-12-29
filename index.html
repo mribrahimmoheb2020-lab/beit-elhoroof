@@ -1898,6 +1898,7 @@
             <button type="button" class="kid-btn btn-green" id="btn-rec-praise" style="font-size:15px;padding:8px 16px;">🎙️ سجّل</button>
             <button type="button" class="kid-btn btn-green" id="btn-play-praise" style="font-size:15px;padding:8px 16px;">▶️ اسمع</button>
             <p id="rec-praise-msg" style="margin:6px 0 0;"></p>
+            <p style="margin:6px 0 0;color:#64748b;">نسخة 3</p>
           </div>
           <div style="margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;">
           <button id="btn-reset-progress" type="button" style="border:0;background:#f1f5f9;color:#dc2626;border-radius:14px;padding:10px 14px;font-family:var(--font);font-weight:800;font-size:13px;cursor:pointer;">
@@ -3121,11 +3122,8 @@
                 renderProgressDots();
                 heroJump();
                 spawnFloatText(rect.left - sRect.left + rect.width / 2, rect.top - sRect.top, "⭐ " + it.g);
-                if (roomState.progress >= roomState.goal) {
-                  finishRoom();
-                } else {
-                  playVoiceClip(`${lang === "en" ? "en" : "ar"}_p_great`, lang === "en" ? "Great!" : `شاطر يا ${state.name || "عُمر"}!`, lang);
-                }
+                playVoiceClip(`${lang === "en" ? "en" : "ar"}_l_${roomState.index}`, it.speak, lang);
+                if (roomState.progress >= roomState.goal) finishRoom();
               } else {
                 sfxSoftRetry();
                 btn.classList.remove("gentle-shake");
@@ -3220,8 +3218,7 @@
           victoryOverlay.classList.add("open");
           playVoiceClip(`${roomState.lang === "en" ? "en" : "ar"}_p_bravo`, roomState.lang === "en" ? `Bravo, ${safeName}! Awesome job!` : `شاطر يا ${safeName}! ممتاز!`, roomState.lang);
         };
-        if (roomState.wing !== "numbers") { setTimeout(celebrate, 480); return; }
-        // استنى صوت آخر رقم يخلص، وبعده ثانية ونص هدوء
+        // استنى صوت آخر حرف أو رقم يخلص، وبعده ثانية ونص هدوء
         const started = Date.now();
         const wait = setInterval(() => {
           const spoken = state.voice ? voiceAudio.ended : true;
